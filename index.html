@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare insulation materials for a reusable cold shipping box, from wall thickness to carbon per trip.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>CoolWall — Choose a better cold box</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./logic.js" defer></script>
+  <script src="./materials.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to results</a>
+  <header class="site-header">
+    <a class="wordmark" href="./index.html" aria-label="CoolWall home"><span class="logo" aria-hidden="true">C<span>W</span></span>CoolWall</a>
+    <span class="header-note">A materials selection lab</span>
+    <a href="#limits">Read the limits</a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">A cold box.<br>A better material choice.</h1>
+        <p>Find the insulation thickness, weight and carbon cost of keeping a reusable shipping box cold.</p>
+        <div class="actions"><button type="button" id="load-example" class="primary">Load 24 h example</button><button type="button" id="load-stress">Load 48 h stress case</button><button type="button" id="reset-all">Reset everything</button></div>
+      </div>
+      <aside class="model-note">
+        <div class="wall-diagram" aria-hidden="true"><span class="ambient">Outside</span><div class="wall-layer"><div class="cold-core">Cold space<span>Ice + payload</span></div></div><span class="wall-label">Thickness changes the whole box</span></div>
+        <p>Less conductivity can mean a thinner wall. Less carbon per kilogram does not always mean a better box.</p>
+      </aside>
+    </section>
+    <p id="storage-status" class="storage-status" role="status"></p>
+    <noscript><p class="warning">Enable JavaScript to calculate and compare materials. The model and its limits are documented below and in README.md.</p></noscript>
+    <div class="workspace">
+      <aside class="job-panel" aria-labelledby="job-heading">
+        <div class="section-heading"><h2 id="job-heading">Set the job</h2><span class="pill">Live calculation</span></div>
+        <form id="job-form" novalidate>
+          <fieldset><legend>Inside dimensions <span>(cm)</span></legend><div class="dimension-fields" id="dimension-fields"></div></fieldset>
+          <div id="thermal-fields" class="field-grid"></div>
+          <p class="hint">For melting ice, use 0 °C inside: its phase-change temperature sets this simplified thermal boundary. The example is for a nominal 5 °C payload; this model does not predict or guarantee a 2–8 °C payload temperature.</p>
+          <fieldset class="use-fieldset"><legend>After delivery</legend><label class="check-label"><input type="checkbox" id="singleUse"> Single-use box (one use, no return)</label><div id="reuse-fields" class="field-grid"></div></fieldset>
+          <details class="assumptions" open><summary>Assumptions</summary><div id="assumption-fields" class="field-grid"></div><p class="hint">Ice latent heat: 334 kJ/kg. The box mass is the insulation only; no shell, liner or coolant is included in the empty return. Road freight default: 0.1 kg CO₂e per tonne-km.</p></details>
+          <p id="input-status" class="error" role="status"></p>
+        </form>
+      </aside>
+      <div class="comparison">
+        <section id="results" aria-labelledby="results-heading" tabindex="-1">
+          <div class="section-heading"><h2 id="results-heading">Compare the walls</h2><span id="feasible-count" class="pill"></span></div>
+          <div id="best-summary" class="best-summary" role="status" aria-live="polite"></div>
+          <p class="warning">Material values are starting points. Each material’s note in the notebook below says which numbers were checked against a published source and which are not verified, most carbon factors among them. Replace them with your supplier’s data before deciding.</p>
+          <p id="results-context" class="hint"></p>
+          <p class="table-help">Typical result, with best–worst range below. Select a column heading to sort. Scroll the table sideways on small screens.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Material comparison table, horizontally scrollable">
+            <table id="results-table"><caption class="sr-only">Material comparison; all materials are sized for the same job. Unreachable means no solution within 0–50 cm.</caption><thead><tr>
+              <th scope="col">Material</th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="thickness">Wall <span>cm ↕</span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="mass">Mass <span>kg ↕</span></button></th>
+              <th scope="col">Outer volume <span>L</span></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="embodiedCarbon">Embodied <span>kg CO₂e ↕</span></button></th>
+              <th scope="col" aria-sort="ascending"><button type="button" data-sort="carbonPerTrip">Per trip <span>kg CO₂e ↑</span></button></th>
+              <th scope="col">Break-even <span>total uses</span></th>
+              <th scope="col">M1 <span>λ × ρ</span></th><th scope="col">M2 <span>λ × ρ × c</span></th>
+            </tr></thead><tbody id="results-body"></tbody></table>
+          </div>
+          <p class="hint">Break-even compares a reusable candidate with a newly made, single-use baseline on every delivery. “Not available” means the candidate or baseline cannot meet this job at typical properties. “Never” means no finite reuse count wins. Counts refer to total uses, including the first.</p>
+        </section>
+        <section class="chart-section" aria-labelledby="hold-heading">
+          <h2 id="hold-heading">Why thicker stops helping</h2>
+          <p class="hint">Typical properties, from 0 to 50 cm. Numbered end labels identify each material. Dashed: current target. Dotted: the ceiling of the reusable material selected below.</p>
+          <div class="chart-scroll" tabindex="0" role="region" aria-label="Hold time and wall thickness chart, horizontally scrollable"><svg id="hold-chart" viewBox="0 0 780 420" role="img" aria-labelledby="hold-title hold-desc"><title id="hold-title">Hold time versus wall thickness</title><desc id="hold-desc">Eight materials at typical conductivity, with the current target and selected reusable material's limiting hold time. The table below lists ceilings and hold times at 5, 10, 20 and 50 cm.</desc></svg></div>
+          <p>Adding thickness also adds outside surface, so a small box's hold time approaches a finite ceiling set by conductivity, inner size, ice mass and temperature difference. For the rising curves in these examples, a material whose ceiling is below the target can never meet it by adding thickness: a lower-conductivity material or more ice is needed. With unusual dimensions or air-film settings, the curve can peak above its limiting value, so the comparison checks the best hold within 50 cm separately.</p>
+          <p id="hold-summary" class="chart-summary" role="status"></p>
+          <details><summary>Read hold-time chart values</summary><div class="table-wrap" tabindex="0" role="region" aria-label="Hold-time chart data, horizontally scrollable"><table><caption>Hold time in hours at typical conductivity; ceiling is the limit as thickness grows without bound</caption><thead><tr><th scope="col">Material</th><th scope="col">Ceiling (h)</th><th scope="col">5 cm (h)</th><th scope="col">10 cm (h)</th><th scope="col">20 cm (h)</th><th scope="col">50 cm (h)</th></tr></thead><tbody id="hold-data"></tbody></table></div></details>
+        </section>
+        <section class="chart-section" aria-labelledby="trade-heading">
+          <div class="section-heading"><h2 id="trade-heading">Thickness or carbon?</h2><span class="hint">Lower and left is better</span></div>
+          <p class="hint">Dots are typical values. Whiskers span the low/high property scenarios. Every material has a label; materials without a typical solution appear in the list below.</p>
+          <div class="chart-scroll" tabindex="0" role="region" aria-label="Thickness and carbon chart, horizontally scrollable"><svg id="trade-chart" viewBox="0 0 780 390" role="img" aria-labelledby="trade-title trade-desc"><title id="trade-title">Wall thickness versus carbon per trip</title><desc id="trade-desc">The comparison table is the complete text alternative, including range bounds and unreachable materials.</desc></svg></div>
+          <div id="trade-notes" class="chart-notes"></div>
+        </section>
+        <section class="chart-section" aria-labelledby="reuse-heading">
+          <h2 id="reuse-heading">When does reuse pay off?</h2>
+          <div class="chart-controls"><div><label for="selected-material">Reusable material</label><select id="selected-material"></select></div><div><label for="baseline-material">Single-use baseline</label><select id="baseline-material"></select></div></div>
+          <p class="hint">This chart always models a reusable box with one empty return per delivery, even when single-use mode is selected above. The baseline is sized for the same thermal job.</p>
+          <div class="chart-scroll" tabindex="0" role="region" aria-label="Reuse chart, horizontally scrollable"><svg id="reuse-chart" viewBox="0 0 780 330" role="img" aria-labelledby="reuse-title reuse-desc"><title id="reuse-title">Carbon per trip over one to fifty uses</title><desc id="reuse-desc">The text and table below give the selected material, baseline and break-even result.</desc></svg></div>
+          <p id="break-even-summary" class="chart-summary" role="status"></p>
+          <details><summary>Read reuse chart values</summary><div class="table-wrap" tabindex="0" role="region" aria-label="Reuse chart data"><table><caption>Carbon per trip in kg CO₂e, using typical material properties</caption><thead><tr><th scope="col">Total uses</th><th scope="col">Reusable box</th><th scope="col">Single-use baseline</th></tr></thead><tbody id="reuse-data"></tbody></table></div></details>
+        </section>
+      </div>
+    </div>
+    <section class="materials-section" aria-labelledby="materials-heading">
+      <div class="section-heading"><div><h2 id="materials-heading">Open the material notebook</h2><p>Edit the evidence behind the result. Each property has a low, typical and high value.</p></div><button type="button" id="reset-materials">Reset materials to defaults</button></div>
+      <p class="warning">Starting values; see each material’s verification note. These bands are optimistic/pessimistic scenarios, not confidence intervals; the low values may not occur together in a real product.</p>
+      <div id="material-editor"></div>
+    </section>
+    <section class="explanation" id="limits" aria-labelledby="limits-heading">
+      <div><h2 id="limits-heading">Assumptions and limits</h2><p class="lead">A first-pass selection aid, not a packaging qualification.</p>
+        <p>Single-use EPS shippers create material waste after cold-chain deliveries. Reuse can spread manufacturing emissions over many trips, but thick or heavy walls and return transport can change the answer. This model compares only the insulation and its empty return.</p>
+        <h3>How the calculation works</h3><p>Steady-state heat flow is Q = A<sub>mean</sub> ΔT / (1/h<sub>i</sub> + t/λ + 1/h<sub>o</sub>), where A<sub>mean</sub> = √(A<sub>inner</sub> A<sub>outer</sub>). Outer length, width and height each grow by 2t. Ideal hold time is ice mass × 334,000 / Q seconds. Only latent heat is counted; sensible heat is ignored.</p><p>We search for the smallest thickness from 0 to 50 cm with bisection, accounting for changing surface area. If the job already meets the target with air films alone, the thermal model returns zero insulation. It still needs a real container. There is no inward heat load when inside and outside temperatures are equal.</p>
+        <h3>Why these material indices?</h3><p>For a thin wall with fixed area and thermal resistance R, thickness t ≈ λR and mass ≈ AρλR. So M1 = λρ ranks low-mass walls, and multiplying by the carbon factor c gives M2 = λρc for low embodied carbon. Lower is better. Thick walls enlarge the outer area, so the full numerical result can differ from the index ranking. M1 has units kg·W/(m⁴·K); M2 has units kg CO₂e·W/(m⁴·K).</p>
+      </div>
+      <div class="limits-list"><h3>What this leaves out</h3><ul>
+        <li>Edge and corner losses, lid gaps, seams and thermal bridges, especially at VIP edges.</li><li>VIP puncture and further ageing. Its starting conductivity is an aged, centre-of-panel value.</li><li>Moisture uptake in bio-based materials raising conductivity; compression and loss of loft.</li><li>Sensible heat, initial product temperature, solar radiation, time-varying ambient conditions and coolant placement.</li><li>Shells, liners, adhesives, coolant production, outbound shipping, cleaning, damage and replacement.</li><li>Fire, food-contact and medicine-contact rules. Suitability and hygiene require separate checks.</li><li>End-of-life credits and biogenic-carbon storage. Recycling or composting is not guaranteed.</li>
+      </ul><p>Uniform walls and constant properties are assumed. Material properties and their carbon accounting boundaries vary by product, process and region. Verify the data and test a complete package under its actual shipping conditions.</p><p>The 0 °C ice boundary may create freezing risk for a 2–8 °C payload. This tool does not calculate payload temperature or prove that a medicine or food stays safe.</p></div>
+    </section>
+  </main>
+  <footer><strong>CoolWall</strong><span>Built during the Future Materials Innovation Challenge 2026.</span><a href="./README.md">Model & documentation</a></footer>
+</body>
+</html>
