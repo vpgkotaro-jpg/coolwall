@@ -8,6 +8,8 @@ CoolWall is a small, offline, static material-selection tool built for the Futur
 
 Single-use EPS shippers are common in cold-chain deliveries and leave bulky waste after use. A reusable or bio-based replacement can reduce material use or manufacturing emissions, but it may require thicker walls, more material or carbon-intensive return transport. “Bio-based,” “lightweight” and “low conductivity” do not mean the same thing. CoolWall makes these trade-offs visible, including jobs that a material cannot meet.
 
+**Try it:** https://vpgkotaro-jpg.github.io/coolwall/ (no login, no install, works offline after the first load)
+
 ## Run it
 
 Open `index.html` in a modern browser. No installation, dependencies, build step, server, CDN or internet connection is required. Scripts are classic deferred scripts, not ES modules or fetched JSON, so the app is designed to work from `file://`.
